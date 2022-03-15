@@ -1,1 +1,1 @@
-git checkout other_branch -- path_file
+ 
