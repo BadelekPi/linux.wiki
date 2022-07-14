@@ -19,5 +19,58 @@ Turn on nested virtualization
   In .conf file save:
   options kvm_intel nested=1
 
+After reboot check flag:
+  cat /sys/module/kvm_intel/parameters/nested
+
+Check rights to execute qemu
+  ls /var/lib/libvirt/ -la
+
+Add user to libvirt-qemu group
+  sudo adduser $(whoami) libvirt-qemu
+
+Configure daemon which virtualization our machines
+  sudo vim /etc/libvirt/libvirtd.conf
+  
+  In .config file save:
+  - uncomment unix_sock_group = "libvirt"
+  - uncomment unix_sock_rw_perms = "0770"
+
+Restart libvirtd:
+sudo systemctl restart libvirtd
+
+------------------------------------------
+mkdir cloudimage
+
+-- Install cloud image --
+
+  qemu-img info ubuntu.img
+
+Resize image to 5 GB:
+  qemu-img resize 5
+
+Creating a directory to host the new pool (if it does not exist):
+  sudo mkdir /media/work/kvm
+
+Defining a new pool with name "default":
+  virsh pool-define-as --name default --type dir --target /media/work/kvm
+
+Set pool to be started when libvirt daemons starts:
+  virsh pool-autostart default
+
+Start pool:
+  virsh pool-start default
+
+Checking pool state:
+  virsh pool-list
+
+Create volume:
+  virsh --connect qemu:///system vol-create-as default ubuntu_cloud 5G --format qcow2
+
+List active volume:
+  watch virsh --connect qemu:///system vol-list default
+
+
+
+
 
 
