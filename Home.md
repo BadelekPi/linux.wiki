@@ -69,6 +69,16 @@ Create volume:
 List active volume:
   watch virsh --connect qemu:///system vol-list default
 
+Upload vol
+  virsh --connect qemu:///system vol-upload --pool default ubuntu_cloud ./ubuntu.img
+
+List active volumin with specifications
+  virsh --connect qemu:///system vol-info --pool default --vol ubuntu_cloud
+
+Create file: user-data
+
+
+virt-install --connect qemu:///system --import --name ubuntu_cloud --ram 2048 --vcpu 2 --disk vol=default/ubuntu_cloud --disk ./cidisk.iso,device=cdrom --network bridge=virbr0,model=virtio --os-variant=ubuntu16.04 --os-type=linux --noautoconsole --graphics spice
 
 
 
